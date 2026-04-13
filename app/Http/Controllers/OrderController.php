@@ -18,7 +18,7 @@ class OrderController extends Controller
             'items.*.qty' => 'required|integer|min:0',
         ]);
 
-        // keep only items with qty > 0
+      
         $items = collect($validated['items'])->filter(fn($i) => isset($i['qty']) && (int)$i['qty'] > 0)->values();
 
         if ($items->isEmpty()) {
@@ -33,7 +33,7 @@ class OrderController extends Controller
         DB::transaction(function () use ($items, $userId) {
             $total = 0;
 
-            // verify stock and reserve (lock rows)
+           
             foreach ($items as $index => $it) {
                 $product = Product::where('id', $it['id'])->lockForUpdate()->first();
                 if (! $product) {
@@ -46,7 +46,7 @@ class OrderController extends Controller
                     throw ValidationException::withMessages(["items.{$index}.qty" => "Insufficient stock for {$product->name}. Available: {$product->stock}"]);
                 }
 
-                // Deduct stock
+                
                 $product->decrement('stock', $qty);
 
                 $total += $product->price * $qty;
